@@ -68,4 +68,3 @@ async function print() {
 }
 
 print().catch(error => { console.error(error); process.exitCode = 1; });
-

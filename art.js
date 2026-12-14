@@ -34,14 +34,14 @@
     pixels=null;
   }
   function point(x,y,size,light,idx) {
-    if(x<0||x>W-8||y<0||y>level)return;
+    if(x<0||x>=W||y<0||y>level)return;
     const c=rgb[idx],data=pixels.data;
     x*=resolution;y*=resolution;
     const startX=x|0,startY=y|0,d=size*resolution;
     const br=light*(idx===5?3.3:1.72);
     for(let j=startY;j<y+d;j++){
       const amount=br*(min(y+d,j+1)-max(y,j));
-      for(let i=startX;i<x+d;i++){
+      for(let i=startX;i<x+d&&i<base.width;i++){
         const u=amount*(min(x+d,i+1)-max(x,i));
         const n=j*stride+i*4;
         data[n]+=c[0]*u;data[n+1]+=c[1]*u;data[n+2]+=c[2]*u;data[n+3]=255;
@@ -198,7 +198,11 @@
   function run(){if(live&&!frame&&!quiet.matches)frame=requestAnimationFrame(flicker)}
   new IntersectionObserver(([entry])=>{live=entry.isIntersecting;run()}).observe(base);
   base.parentElement.parentElement.addEventListener('pointermove',e=>{
-    const b=base.getBoundingClientRect();focus.x=(e.clientX-b.left)*W/b.width;focus.y=(e.clientY-b.top)*H/b.height;
+    const b=base.getBoundingClientRect(),css=getComputedStyle(base);
+    const [u,v]=css.objectPosition.split(' ').map(x=>parseFloat(x)/100);
+    const scale=max(b.width/W,b.height/H);
+    const w=css.objectFit==='cover'?scale*W:b.width,h=css.objectFit==='cover'?scale*H:b.height;
+    focus.x=(e.clientX-b.left-(b.width-w)*u)*W/w;focus.y=(e.clientY-b.top-(b.height-h)*v)*H/h;
   });
   base.parentElement.parentElement.addEventListener('pointerleave',()=>focus.x=-1000);
   quiet.addEventListener('change',run);

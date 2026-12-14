@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {pathToFileURL}=require('node:url');
+
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try {
@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url');
   const shot=async name=>{if(process.env.PREVIEW_DIR)await p.screenshot({path:path.join(process.env.PREVIEW_DIR,name+'.png')})};
   const click=sel=>p.locator(sel).click({timeout:5000});
   const get=sel=>p.locator(sel).innerText();
-  await p.goto(process.env.BASE_URL || pathToFileURL(path.resolve(__dirname,'..','index.html')).href);
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:3000/');
   await p.waitForSelector('.profile',{timeout:5000});
   await p.evaluate(()=>Promise.all([...document.images].map(im=>im.decode())));
   assert.equal(await p.locator('.profile').count(),6);
@@ -26,6 +26,7 @@ const {pathToFileURL}=require('node:url');
     await click('.profile[data-player="'+i+'"]');
     assert.equal(await p.locator('dialog[open] .detail').count(),7);
     if(!i)await shot('bio');
+    assert(await p.evaluate(()=>document.querySelector('.bio aside .index').getBoundingClientRect().bottom<=document.querySelector('.bio aside p').getBoundingClientRect().top));
     await p.keyboard.press('Escape');
   }
   await click('#compare');await p.locator('.pick select').nth(0).selectOption('3');
@@ -54,6 +55,7 @@ const {pathToFileURL}=require('node:url');
     if(width<850){
       await click('#menu');await click('nav a[href="#players"]');await click('.profile[data-player="2"]');
       assert(await p.locator('dialog[open]').isVisible());await shot('mobile'+width);
+      assert(await p.evaluate(()=>document.querySelector('.bio aside .index').getBoundingClientRect().bottom<=document.querySelector('.bio aside p').getBoundingClientRect().top));
       await click('.dismiss');
     }
   }

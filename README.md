@@ -48,8 +48,8 @@ npm install --no-save playwright
 npx playwright install chromium
 node tools/portraits.mjs
 node tools/print.cjs
+# 保持上文的本地服务运行，也可用 BASE_URL 指定已部署的地址
 node tools/check.cjs
 ```
 
 图形和音频均由代码实现。无图像模型素材，无远程字体、访问统计或麦克风采集。
-
