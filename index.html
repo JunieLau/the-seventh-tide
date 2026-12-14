@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070c">
+<title>第七潮汐 · The Seventh Tide | 新人類伊甸園</title>
+<meta name="description" content="2044 年，六名选手，一次重选人生的机会。《第七潮汐》新人類伊甸園第一季度 MR 沉浸式叙事企划。">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="tools/plates.js"></script>
+<script defer src="audio.js"></script>
+<script defer src="art.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="arrow" viewBox="0 0 32 24"><path d="M2 12H29M21 4L29 12L21 20"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M5 9L12 16L19 9"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M4 4L20 20M4 20L20 4"/></symbol>
+</svg>
+<header id="header">
+  <a href="#intro" class="brand"><img src="assets/mark.svg" alt="" width="44" height="44">新人類伊甸園</a>
+  <nav id="nav" aria-label="提案章节">
+    <a href="#intro" aria-current="location">序章</a><a href="#players">选手档案</a><a href="#world">世界观</a><a href="#game">游戏机制</a><a href="#research">创作研究</a>
+  </nav>
+  <div class="utilities">
+    <button id="sound" aria-label="环境音" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">声音关</span></button>
+    <span class="sep"></span>
+    <button aria-label="进入全屏" id="fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+    <button id="menu" aria-label="章节目录" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M2 7H22M2 16H22"/></svg></button>
+  </div>
+</header>
+<main>
+<section id="intro" class="proposal-hero">
+  <div class="scenery" aria-hidden="true"><canvas id="art"></canvas><canvas id="spray"></canvas></div>
+  <div class="hero-text">
+    <div class="tag"><span></span>MR 沉浸式叙事企划 <b>/</b> 第一季度</div>
+    <h1>第七潮汐</h1>
+    <div class="subtitle" lang="en">THE SEVENTH TIDE</div>
+    <p id="premise">2044 年，六名选手收到同一场游戏的邀请。<br>第七次涨潮时，他们将有机会重选人生。</p>
+    <a class="cta" href="#players">探索选手档案 <svg><use href="#arrow"/></svg></a>
+  </div>
+  <div class="hero-bottom">
+    <div class="scene-title" aria-live="polite"><span id="count">01</span><span class="meter"><i></i></span>03 <span id="scene-name">潮汐之门</span></div>
+    <a class="scroll" href="#players" aria-label="向下滚动，进入选手档案">SCROLL<svg><use href="#down"/></svg></a>
+    <div class="arrows"><button class="circle reverse" id="prev" aria-label="上一幅场景"><svg><use href="#arrow"/></svg></button><button class="circle" id="next" aria-label="下一幅场景"><svg><use href="#arrow"/></svg></button></div>
+  </div>
+</section>
+<section class="block" id="players">
+  <div class="heading"><div><div class="index">01　/　THE CONTESTANTS</div><h2>选手档案</h2></div><button class="ghost" id="compare"><svg viewBox="0 0 24 24"><path d="M10 4H3V20H10ZM14 4H21V20H14Z"/></svg>并排对照</button></div>
+  <p class="lead">三人用积分购票入场，三人被全球征召。主脑把三对旧识安排在同一间泵房，等着看谁会先认出对方。</p>
+  <div class="roster" id="roster"></div>
+</section>
+<section class="block" id="world">
+  <div class="index">02　/　WORLD BUILDING</div><h2>潮水线上的生活</h2>
+  <p class="lead">从每天买几小时的风，到同家人说话的方式。这个时代最稀有的商品，是一个人确实感受过的东西。</p>
+  <div class="chapter-pane" data-group="0,1,4"></div>
+</section>
+<section class="block" id="game">
+  <div class="index">03　/　THE TRIALS</div><h2>六次选择，第七次涨潮</h2>
+  <p class="lead">这是一场向全球直播的冒险赛事。观众跟随一位选手，听见公共镜头里被消掉的那条声轨。</p>
+  <div class="chapter-pane" data-group="2,3"></div>
+  <div id="trial">
+    <div class="bowl"><svg id="ripples" viewBox="-210 -125 420 250" role="img" aria-label="光点在空盆里激起波纹"></svg></div>
+    <div id="trial-story" aria-live="polite"></div>
+  </div>
+</section>
+<section class="block" id="research">
+  <div class="index">04　/　FIELD NOTES</div><h2>创作研究</h2>
+  <p class="lead">共创画板里的「第二人生」、双轨入场与情感抵押，构成了这一版的起点。六名选手和七次潮汐是新写的故事，赛制留待试演。</p>
+  <div class="chapter-pane" data-group="5,6,7"></div>
+  <div class="download">
+    <div><div class="index">Q1　/　PROJECT BOOK</div><h3>第七潮汐 · 项目提案</h3></div>
+    <a class="ghost" href="output/pdf/the-seventh-tide.pdf" download="第七潮汐-Q1提案.pdf">下载图文报告 <small>PDF</small><svg viewBox="0 0 24 24"><path d="M12 2V16M6 10L12 16L18 10M3 16V21H21V16"/></svg></a>
+  </div>
+</section>
+</main>
+<footer><span>新人類伊甸園　/　THE SEVENTH TIDE</span><a href="#intro">回到序章 ↑</a></footer>
+<dialog id="reader" aria-label="选手档案"><button class="circle dismiss" aria-label="关闭档案" autofocus><svg><use href="#close"/></svg></button><div class="pages"></div></dialog>
+<noscript>请启用 JavaScript 查看互动提案，或<a href="output/pdf/the-seventh-tide.pdf">下载 PDF</a>。</noscript>
+</body></html>

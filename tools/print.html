@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>第七潮汐 · 新人類伊甸園｜MR 叙事企划</title>
+<link rel="stylesheet" href="print.css">
+<body>
+<script src="plates.js"></script>
+<script>
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const accents = ['#80e6d9','#f7c78d','#d2b8fb','#ffa878','#d2ed9b','#96d4ff'];
+const art = i => '<img class="portrait" src="'+window.portraits[i]+'" alt="">';
+let logo;
+
+function page(category, heading, number, pages, content, color = '#83dfd6') {
+  return `<section class="sheet ${category}" id="sheet-${number}" style="--accent:${color}">
+    <div class="folio"><span>${logo}新人類伊甸園</span>
+      <span>第七潮汐<i></i>THE SEVENTH TIDE</span></div>
+    <main>${content}</main>
+    <footer><a href="#sheet-2">${heading}</a><span>${pad(number)}<i></i>${pad(pages)}</span></footer>
+  </section>`;
+}
+
+function coverPage(cover, intro) {
+  return `<section class="sheet cover" id="sheet-1">
+    <img alt="" class="wave" src="${cover}">
+    <div class="veil"></div>
+    <div class="folio"><span>${logo}新人類伊甸園</span>
+      <span>MR<i></i>IP 孵化提案</span></div>
+    <main><div class="eyebrow">第一季度　／　选手篇</div>
+    <h1>第七潮汐</h1><div class="subtitle">THE SEVENTH TIDE</div>
+    <p>${esc(intro).replaceAll("。","。\n").trim()}</p></main>
+    <footer><span>混合现实叙事企划</span><span>Q1<i></i>2044</span></footer>
+  </section>`;
+}
+
+function roster(players, chapters, pages) {
+  return page('roster', '选手总览　／　人物索引', 2, pages, `
+    <div class="title-row"><h1>选手档案</h1><div class="eyebrow">THE CONTESTANTS</div></div>
+    <div class="lineup">${players.map((p, i) =>
+      `<a href="#sheet-${i+3}" style="--accent:${accents[i]}">${art(i)}
+      <h2><span>${pad(i+1)}</span>${esc(p.name)}</h2>
+      <p>${esc(p.job)}</p><span class="route">${esc(p.route)}</span></a>`).join('')}</div>
+    <div class="contents">${chapters.map((c, i) =>
+      `<a href="#sheet-${i+9}"><span>${pad(i+9)}</span>${esc(c.title)}</a>`).join('')}</div>`);
+}
+
+function bio(p, i, pages) {
+  const age = /^\d+$/.test(p.age) ? p.age + ' 岁' : p.age;
+  const topics = [['来处','past'],['谋生','work'],['入场缘由','reason'],['参赛代价','price'],['第二人生','vision'],['现场抉择','choice']];
+  const quote = String(p.quote).replace(/^[「“]|[」”]$/g, '');
+  return page('bio', '选手档案　／　' + esc(p.name), i+3, pages, `
+    <aside>${art(i)}
+      <div class="annotations">
+        <p><b>形象</b>${esc(p.look)}</p><p><b>关系</b>${esc(p.bond)}</p>
+      </div>
+    </aside>
+    <article>
+      <div class="byline"><span>选手　${pad(i+1)}</span><span>${esc(p.route)}</span></div>
+      <div class="identity"><h1>${esc(p.name)}</h1>
+        <div><h2>${esc(p.job)}</h2><p>${[age, p.origin, p.faction].map(esc).join('　/　')}</p></div>
+      </div>
+      <blockquote>“${esc(quote)}”</blockquote>
+      <div class="topics">${topics.map(([label, field]) => `
+        <div><h3>${label}</h3><p>${esc(p[field])}</p></div>`).join('')}</div>
+    </article>`, accents[i]);
+}
+
+function chapter(c, i, pages) {
+  return page('chapter', '项目研究　／　' + esc(c.title), 9+i, pages, `
+    <aside>
+      <span class="eyebrow">研究　${pad(i+1)}</span>
+      <h1>${esc(c.title)}</h1>
+      <div class="english">${esc(c.en)}</div>
+      ${plate(i)}
+    </aside>
+    <article>${c.items.map((item, n) => `
+      <div class="entry"><span>${pad(n+1)}</span>
+        <div><h2>${item.url ? '<a href="'+esc(item.url)+'">'+esc(item.title)+' <em>↗</em></a>' : esc(item.title)}</h2>
+        <p>${esc(item.body)}</p></div></div>`).join('')}</article>`);
+}
+
+window.compose = async ({proposal, cover, portraits, mark}) => {
+  logo = mark.replace('<svg ', '<svg class="crest" aria-hidden="true" ');
+  window.portraits = portraits;
+  const {players, chapters, intro} = proposal;
+  const pages = players.length + chapters.length + 2;
+  document.body.insertAdjacentHTML('beforeend', coverPage(cover, intro) +
+    roster(players, chapters, pages) +
+    players.map((p, i) => bio(p, i, pages)).join('') +
+    chapters.map((c, i) => chapter(c, i, pages)).join(''));
+  await Promise.all(Array.from(document.images).map(img => img.decode()));
+  await document.fonts.ready;
+
+  // Reserve the margin even when a revised biography or source name runs longer.
+  const errors = [];
+  const fit = (section, selector, size, minimum) => {
+    const container = section.querySelector(selector);
+    for (; size >= minimum; size -= .5) {
+      container.style.fontSize = size + 'px';
+      if (container.scrollHeight <= container.clientHeight + 1 &&
+          container.scrollWidth <= container.clientWidth + 1) return;
+    }
+    errors.push(section.id + ' ' + selector);
+  };
+  document.querySelectorAll('.bio').forEach(section => {
+    fit(section, '.annotations', 19, 15);
+    fit(section, '.topics', 21.5, 16);
+  });
+  document.querySelectorAll('.chapter').forEach(section => {
+    fit(section, 'article', 23, 17);
+  });
+  for (const section of document.querySelectorAll('.sheet')) {
+    const main = section.querySelector('main');
+    if (main.scrollHeight > main.clientHeight + 2 || main.scrollWidth > main.clientWidth + 2) {
+      errors.push(section.id);
+    }
+  }
+  return {errors, pages};
+};
+</script>
+</body>
+</html>
